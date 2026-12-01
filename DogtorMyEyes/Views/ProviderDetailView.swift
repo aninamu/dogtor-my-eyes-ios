@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ProviderDetailView: View {
     @Environment(ProviderStore.self) private var store
+    @Environment(\.enabledFeatures) private var features
     let provider: Provider
 
     @State private var showBooking = false
@@ -30,6 +31,10 @@ struct ProviderDetailView: View {
                 .buttonStyle(.borderedProminent)
                 .tint(Theme.teal)
                 .padding(.top, 4)
+
+                if features.contains(.compareProviders) {
+                    compareSection
+                }
             }
             .padding(20)
         }
@@ -49,6 +54,33 @@ struct ProviderDetailView: View {
         }
         .sheet(isPresented: $showBooking) {
             BookingSheet(provider: provider)
+        }
+    }
+
+    private var compareSection: some View {
+        let state = CompareChipState(provider, in: store)
+        return VStack(spacing: 6) {
+            Button {
+                CompareFeedback.toggle(provider, in: store)
+            } label: {
+                Label(
+                    state == .full ? "Compare list full" : state.actionName,
+                    systemImage: state == .selected ? "checkmark.square.fill" : "plus.square.on.square"
+                )
+                .font(Theme.headlineFont)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 10)
+            }
+            .buttonStyle(.bordered)
+            .tint(Theme.teal)
+            .disabled(state == .full)
+            .accessibilityIdentifier(CompareAccessibilityID.detailToggle)
+
+            if !store.comparisonIDs.isEmpty {
+                Text("\(store.comparisonIDs.count) of \(ProviderStore.comparisonLimit) selected to compare")
+                    .font(Theme.captionFont)
+                    .foregroundStyle(Theme.muted)
+            }
         }
     }
 

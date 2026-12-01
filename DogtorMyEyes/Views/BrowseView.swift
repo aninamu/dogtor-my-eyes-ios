@@ -2,6 +2,7 @@ import SwiftUI
 
 struct BrowseView: View {
     @Environment(ProviderStore.self) private var store
+    @Environment(\.enabledFeatures) private var features
 
     var body: some View {
         @Bindable var store = store
@@ -74,9 +75,12 @@ struct BrowseView: View {
                                     provider: provider,
                                     plan: store.selectedPlan,
                                     isFavorite: store.isFavorite(provider),
-                                    onToggleFavorite: { store.toggleFavorite(provider) }
+                                    onToggleFavorite: { store.toggleFavorite(provider) },
+                                    compareState: features.contains(.compareProviders) ? CompareChipState(provider, in: store) : nil,
+                                    onToggleCompare: { CompareFeedback.toggle(provider, in: store) }
                                 )
                             }
+                            .accessibilityIdentifier("providerRow.\(provider.id)")
                         }
                     }
                 } header: {
@@ -92,6 +96,7 @@ struct BrowseView: View {
                 }
             }
             .searchable(text: $store.searchText, prompt: "Name, breed, or specialty")
+            .comparisonTray()
             .background(Theme.sand.ignoresSafeArea())
         }
     }
@@ -119,4 +124,5 @@ private struct SpecialtyChip: View {
 #Preview {
     BrowseView()
         .environment(ProviderStore())
+        .environment(\.enabledFeatures, [.compareProviders])
 }

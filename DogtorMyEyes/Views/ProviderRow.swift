@@ -5,6 +5,8 @@ struct ProviderRow: View {
     let plan: InsurancePlan
     let isFavorite: Bool
     var onToggleFavorite: () -> Void
+    var compareState: CompareChipState?
+    var onToggleCompare: () -> Void = {}
 
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
@@ -41,11 +43,31 @@ struct ProviderRow: View {
                 }
                 .font(Theme.captionFont)
 
-                NetworkBadge(inNetwork: provider.isInNetwork(for: plan))
+                if let compareState {
+                    ViewThatFits(in: .horizontal) {
+                        HStack {
+                            NetworkBadge(inNetwork: provider.isInNetwork(for: plan))
+                            Spacer(minLength: 8)
+                            CompareChip(state: compareState, action: onToggleCompare)
+                        }
+                        VStack(alignment: .leading, spacing: 6) {
+                            NetworkBadge(inNetwork: provider.isInNetwork(for: plan))
+                            CompareChip(state: compareState, action: onToggleCompare)
+                        }
+                    }
+                } else {
+                    NetworkBadge(inNetwork: provider.isInNetwork(for: plan))
+                }
             }
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
+        .accessibilityValue(compareState == .selected ? "Selected to compare" : "")
         .accessibilityAction(named: isFavorite ? "Remove from favorites" : "Add to favorites", onToggleFavorite)
+        .accessibilityActions {
+            if let compareState, compareState != .full {
+                Button(compareState.actionName, action: onToggleCompare)
+            }
+        }
     }
 }

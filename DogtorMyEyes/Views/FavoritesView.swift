@@ -2,6 +2,7 @@ import SwiftUI
 
 struct FavoritesView: View {
     @Environment(ProviderStore.self) private var store
+    @Environment(\.enabledFeatures) private var features
 
     var body: some View {
         NavigationStack {
@@ -19,13 +20,17 @@ struct FavoritesView: View {
                                 provider: provider,
                                 plan: store.selectedPlan,
                                 isFavorite: true,
-                                onToggleFavorite: { store.toggleFavorite(provider) }
+                                onToggleFavorite: { store.toggleFavorite(provider) },
+                                compareState: features.contains(.compareProviders) ? CompareChipState(provider, in: store) : nil,
+                                onToggleCompare: { CompareFeedback.toggle(provider, in: store) }
                             )
                         }
+                        .accessibilityIdentifier("favoritesRow.\(provider.id)")
                     }
                 }
             }
             .navigationTitle("Favorites")
+            .comparisonTray()
             .navigationDestination(for: String.self) { id in
                 if let provider = store.provider(id: id) {
                     ProviderDetailView(provider: provider)
@@ -41,4 +46,5 @@ struct FavoritesView: View {
 #Preview {
     FavoritesView()
         .environment(ProviderStore())
+        .environment(\.enabledFeatures, [.compareProviders])
 }
