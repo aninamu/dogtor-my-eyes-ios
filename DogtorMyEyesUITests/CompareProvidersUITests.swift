@@ -34,11 +34,11 @@ final class CompareProvidersUITests: XCTestCase {
         addToCompare("biscuit-barkley", in: app)
         openComparison(in: app)
 
-        app.buttons["compare.request.frame-fernando"].tap()
+        scrollIntoView(app.buttons["compare.request.frame-fernando"], in: app).tap()
         XCTAssertTrue(app.navigationBars["Request appointment"].waitForExistence(timeout: 3))
         app.navigationBars["Request appointment"].buttons["Cancel"].tap()
 
-        app.buttons["compare.details.biscuit-barkley"].tap()
+        scrollIntoView(app.buttons["compare.details.biscuit-barkley"], in: app).tap()
         XCTAssertTrue(app.navigationBars["Provider"].waitForExistence(timeout: 3))
         XCTAssertTrue(app.staticTexts["Dr. Biscuit Barkley, OD"].exists)
     }
@@ -77,6 +77,10 @@ final class CompareProvidersUITests: XCTestCase {
 
         openComparison(in: app)
         snapshot("comparison")
+        scrollIntoView(app.buttons["compare.request.frame-fernando"], in: app)
+        snapshot("comparison-scrolled")
+        app.swipeDown()
+        app.swipeDown()
 
         let picker = app.buttons["compare.planPicker"]
         if picker.exists {
@@ -121,26 +125,36 @@ final class CompareProvidersUITests: XCTestCase {
         return status
     }
 
-    private func openRow(_ providerID: String, in app: XCUIApplication) {
-        let row = element("providerRow.\(providerID)", in: app)
-        XCTAssertTrue(row.waitForExistence(timeout: 5), "Missing row \(providerID)")
+    /// Swipes until the element sits clear of the bottom tray and tab bar, which float over scrolling content.
+    @discardableResult
+    private func scrollIntoView(_ target: XCUIElement, in app: XCUIApplication) -> XCUIElement {
         var attempts = 0
-        while !row.isHittable && attempts < 6 {
-            app.swipeUp()
+        while attempts < 10 {
+            if target.exists, target.isHittable {
+                let overlays = [app.tabBars.firstMatch, element("compare.tray", in: app)]
+                    .filter(\.exists)
+                    .map(\.frame)
+                if !overlays.contains(where: { $0.intersects(target.frame) }) {
+                    break
+                }
+            }
+            app.swipeUp(velocity: .slow)
             attempts += 1
         }
-        row.tap()
+        XCTAssertTrue(target.exists, "Could not scroll to \(target)")
+        return target
+    }
+
+    private func openRow(_ providerID: String, in app: XCUIApplication) {
+        let row = element("providerRow.\(providerID)", in: app)
+        XCTAssertTrue(app.navigationBars["Dogtor My Eyes"].waitForExistence(timeout: 5))
+        scrollIntoView(row, in: app).tap()
     }
 
     private func detailToggle(in app: XCUIApplication) -> XCUIElement {
         let toggle = app.buttons["compare.detailToggle"]
         XCTAssertTrue(toggle.waitForExistence(timeout: 5))
-        var attempts = 0
-        while !toggle.isHittable && attempts < 8 {
-            app.swipeUp()
-            attempts += 1
-        }
-        return toggle
+        return scrollIntoView(toggle, in: app)
     }
 
     private func addToCompare(_ providerID: String, in app: XCUIApplication) {

@@ -226,9 +226,13 @@ struct ComparisonView: View {
         VStack(alignment: .leading, spacing: 4) {
             switch row {
             case .specialty:
-                Label(provider.specialty.displayName, systemImage: provider.specialty.systemImage)
+                Image(systemName: provider.specialty.systemImage)
+                    .font(Theme.headlineFont)
+                    .foregroundStyle(Theme.teal)
+                Text(provider.specialty.displayName)
                     .font(Theme.bodyFont)
                     .foregroundStyle(Theme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(provider.breed)
                     .font(Theme.captionFont)
                     .foregroundStyle(Theme.muted)
