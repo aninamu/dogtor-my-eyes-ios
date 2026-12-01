@@ -6,6 +6,7 @@ struct ComparisonView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @State private var bookingProvider: Provider?
+    @State private var detailProvider: Provider?
 
     var body: some View {
         @Bindable var store = store
@@ -57,6 +58,10 @@ struct ComparisonView: View {
         }
         .sheet(item: $bookingProvider) { provider in
             BookingSheet(provider: provider)
+        }
+        // Value-based links do not push reliably on top of the isPresented destination that shows this screen.
+        .navigationDestination(item: $detailProvider) { provider in
+            ProviderDetailView(provider: provider)
         }
     }
 
@@ -349,7 +354,9 @@ struct ComparisonView: View {
             .accessibilityLabel("Request appointment with \(provider.name)")
             .accessibilityIdentifier(CompareAccessibilityID.request(provider.id))
 
-            NavigationLink(value: provider.id) {
+            Button {
+                detailProvider = provider
+            } label: {
                 Text("Details")
                     .font(Theme.captionFont.weight(.semibold))
                     .frame(maxWidth: .infinity)
