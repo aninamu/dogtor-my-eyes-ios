@@ -18,6 +18,9 @@ final class ProviderStore {
         didSet { persistFavorites() }
     }
 
+    /// Session-only, in pick order. Not persisted: only `selectedInsurancePlan` and `favoriteProviderIDs` are stored.
+    private(set) var comparisonIDs: [String] = []
+
     var selectedPlan: InsurancePlan {
         get { InsurancePlan(rawValue: selectedPlanRaw) ?? .vsp }
         set { selectedPlanRaw = newValue.rawValue }
@@ -97,6 +100,54 @@ final class ProviderStore {
 
     func provider(id: String) -> Provider? {
         providers.first { $0.id == id }
+    }
+
+    // MARK: Compare
+
+    static let comparisonLimit = 3
+    static let comparisonMinimum = 2
+
+    var comparisonProviders: [Provider] {
+        comparisonIDs.compactMap(provider(id:))
+    }
+
+    var comparison: ProviderComparison {
+        ProviderComparison(providers: comparisonProviders, plan: selectedPlan)
+    }
+
+    var canCompare: Bool {
+        comparisonProviders.count >= Self.comparisonMinimum
+    }
+
+    var isComparisonFull: Bool {
+        comparisonIDs.count >= Self.comparisonLimit
+    }
+
+    func isInComparison(_ provider: Provider) -> Bool {
+        comparisonIDs.contains(provider.id)
+    }
+
+    func canAddToComparison(_ provider: Provider) -> Bool {
+        isInComparison(provider) || !isComparisonFull
+    }
+
+    @discardableResult
+    func toggleComparison(_ provider: Provider) -> ComparisonChange {
+        if isInComparison(provider) {
+            removeFromComparison(provider)
+            return .removed
+        }
+        guard !isComparisonFull else { return .limitReached }
+        comparisonIDs.append(provider.id)
+        return .added
+    }
+
+    func removeFromComparison(_ provider: Provider) {
+        comparisonIDs.removeAll { $0 == provider.id }
+    }
+
+    func clearComparison() {
+        comparisonIDs.removeAll()
     }
 
     private func loadProviders(from bundle: Bundle) {

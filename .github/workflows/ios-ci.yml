@@ -1,0 +1,92 @@
+name: iOS CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ios-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: xcodebuild test (iPhone + iPad simulators)
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select newest Xcode
+        run: |
+          XCODE="$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          echo "Using $XCODE"
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+
+      - name: Validate fixture data
+        run: python3 scripts/verify_provider_logic.py
+
+      - name: Pick simulators
+        id: sim
+        run: |
+          pick() {
+            xcrun simctl list devices available -j | DEVICE_PREFIX="$1" python3 -c '
+          import json, os, sys
+          prefix = os.environ["DEVICE_PREFIX"]
+          devices = json.load(sys.stdin)["devices"]
+          ios = sorted((k for k in devices if "iOS" in k), key=lambda k: [int(p) for p in k.rsplit("iOS-", 1)[-1].split("-")])
+          for runtime in reversed(ios):
+              for d in devices[runtime]:
+                  if d["name"].startswith(prefix):
+                      print(d["udid"]); sys.exit(0)
+          sys.exit("No available " + prefix + " simulator")
+          '
+          }
+          echo "iphone=$(pick iPhone)" >> "$GITHUB_OUTPUT"
+          echo "ipad=$(pick iPad)" >> "$GITHUB_OUTPUT"
+
+      - name: Build and test (iPhone, unit + UI tests)
+        env:
+          TEST_RUNNER_SCREENSHOT_DIR: ${{ github.workspace }}/screenshots
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project DogtorMyEyes.xcodeproj \
+            -scheme DogtorMyEyes \
+            -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.iphone }}" \
+            -resultBundlePath TestResults-iPhone.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            | tee xcodebuild-iphone.log
+
+      - name: UI tests (iPad)
+        env:
+          TEST_RUNNER_SCREENSHOT_DIR: ${{ github.workspace }}/screenshots
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project DogtorMyEyes.xcodeproj \
+            -scheme DogtorMyEyes \
+            -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.ipad }}" \
+            -only-testing:DogtorMyEyesUITests \
+            -resultBundlePath TestResults-iPad.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            | tee xcodebuild-ipad.log
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: screenshots
+          if-no-files-found: warn
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            TestResults-*.xcresult
+            xcodebuild-*.log
+          if-no-files-found: ignore

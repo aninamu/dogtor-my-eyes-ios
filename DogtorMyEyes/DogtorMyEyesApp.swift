@@ -3,11 +3,13 @@ import SwiftUI
 @main
 struct DogtorMyEyesApp: App {
     @State private var store = ProviderStore()
+    private let enabledFeatures = FeatureFlags().enabledFlags
 
     var body: some Scene {
         WindowGroup {
             ContentView()
                 .environment(store)
+                .environment(\.enabledFeatures, enabledFeatures)
         }
     }
 }
@@ -33,4 +35,5 @@ struct ContentView: View {
 #Preview {
     ContentView()
         .environment(ProviderStore())
+        .environment(\.enabledFeatures, [.compareProviders])
 }

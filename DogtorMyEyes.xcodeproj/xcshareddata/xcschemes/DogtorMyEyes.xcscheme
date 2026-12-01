@@ -40,6 +40,17 @@
                ReferencedContainer = "container:DogtorMyEyes.xcodeproj">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "A10000000000000000000022"
+               BuildableName = "DogtorMyEyesUITests.xctest"
+               BlueprintName = "DogtorMyEyesUITests"
+               ReferencedContainer = "container:DogtorMyEyes.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction

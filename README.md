@@ -10,6 +10,15 @@ SwiftUI iOS marketplace for browsing **in-network eye care** — every provider 
 - Provider detail with bio, services, accepted plans, and next slots
 - Local appointment request sheet (no backend)
 - Favorites persisted with `UserDefaults`
+- Compare two or three providers side by side (behind the `compareProviders` feature flag)
+
+## Feature flags
+
+Flags live in `DogtorMyEyes/Support/FeatureFlags.swift` and resolve in this order: launch argument, then `UserDefaults`, then the flag's default.
+
+| Flag | Default | Override |
+|------|---------|----------|
+| `compareProviders` | On in Debug, off in Release | `--enable-compareProviders` / `--disable-compareProviders`, or `-FeatureFlag.compareProviders YES` |
 
 ## Requirements
 
@@ -48,9 +57,17 @@ DogtorMyEyes/
   Models/Provider.swift
   Data/providers.json
   Data/ProviderStore.swift
+  Support/FeatureFlags.swift
   Views/...
+  Views/Compare/...
 DogtorMyEyesTests/
   ProviderStoreTests.swift
+  ProviderComparisonTests.swift
+  FeatureFlagsTests.swift
+DogtorMyEyesUITests/
+  CompareProvidersUITests.swift
 ```
+
+CI (`.github/workflows/ios-ci.yml`) runs unit and UI tests on an iPhone simulator, reruns the UI tests on an iPad simulator, and uploads the UI-test screenshots as the `screenshots` artifact.
 
 Mock data lives in `DogtorMyEyes/Data/providers.json`. There is no auth and no network layer.
