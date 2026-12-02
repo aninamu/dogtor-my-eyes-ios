@@ -25,7 +25,47 @@ final class ProviderStore {
 
     private let persistenceEnabled: Bool
 
+    // MARK: Browse by breed
+
+    private(set) var breedCatalog: BreedCatalog = .empty
+    private(set) var breedLoadError: String?
+
+    /// Session-only. Not persisted: only `selectedInsurancePlan` and `favoriteProviderIDs` are stored.
+    var selectedBreedID: String?
+    var breedSearchText = ""
+
+    var selectedBreed: DogBreed? {
+        selectedBreedID.flatMap(breedCatalog.breed(id:))
+    }
+
+    var breedSearchResults: [DogBreed] {
+        breedCatalog.specificBreeds(matching: breedSearchText)
+    }
+
     var filteredProviders: [Provider] {
+        breedFilteredResult.providers
+    }
+
+    var breedFilterStatus: BreedFilterStatus {
+        breedFilteredResult.status
+    }
+
+    /// Narrows the base filters to specialties relevant to the selected breed's conditions.
+    /// Falls back to the unnarrowed list when the breed has no mapped conditions or nothing matches.
+    private var breedFilteredResult: (providers: [Provider], status: BreedFilterStatus) {
+        let base = providersMatchingBaseFilters
+        guard let breed = selectedBreed else { return (base, .inactive) }
+
+        let specialties = breedCatalog.specialties(for: breed)
+        guard !specialties.isEmpty else { return (base, .noKnownConditions(breed)) }
+
+        let matched = base.filter { specialties.contains($0.specialty) }
+        guard !matched.isEmpty else { return (base, .noMatchingProviders(breed)) }
+
+        return (matched, .matched(breed, specialties: specialties))
+    }
+
+    private var providersMatchingBaseFilters: [Provider] {
         var result = providers
 
         if inNetworkOnly {
@@ -73,14 +113,29 @@ final class ProviderStore {
             favoriteIDs = Set(saved)
         }
         loadProviders(from: bundle)
+        loadBreeds(from: bundle)
     }
 
     /// Test-friendly initializer that skips disk I/O and UserDefaults writes.
-    init(providers: [Provider], selectedPlan: InsurancePlan = .vsp, favoriteIDs: Set<String> = []) {
+    init(
+        providers: [Provider],
+        selectedPlan: InsurancePlan = .vsp,
+        favoriteIDs: Set<String> = [],
+        breedCatalog: BreedCatalog = .empty
+    ) {
         persistenceEnabled = false
         self.providers = providers
         self.selectedPlanRaw = selectedPlan.rawValue
         self.favoriteIDs = favoriteIDs
+        self.breedCatalog = breedCatalog
+    }
+
+    func selectBreed(_ breed: DogBreed) {
+        selectedBreedID = breed.id
+    }
+
+    func clearBreed() {
+        selectedBreedID = nil
     }
 
     func isFavorite(_ provider: Provider) -> Bool {
@@ -116,6 +171,23 @@ final class ProviderStore {
         } catch {
             loadError = "Could not load providers: \(error.localizedDescription)"
             providers = []
+        }
+    }
+
+    private func loadBreeds(from bundle: Bundle) {
+        guard let url = bundle.url(forResource: "breeds", withExtension: "json") else {
+            breedLoadError = "Missing breeds.json in app bundle."
+            breedCatalog = .empty
+            return
+        }
+
+        do {
+            let data = try Data(contentsOf: url)
+            breedCatalog = try JSONDecoder().decode(BreedCatalog.self, from: data)
+            breedLoadError = nil
+        } catch {
+            breedLoadError = "Could not load breeds: \(error.localizedDescription)"
+            breedCatalog = .empty
         }
     }
 

@@ -2,6 +2,11 @@ import SwiftUI
 
 struct BrowseView: View {
     @Environment(ProviderStore.self) private var store
+    @Environment(\.enabledFeatures) private var features
+
+    private var showsBreedBrowse: Bool {
+        features.contains(.browseByBreed)
+    }
 
     var body: some View {
         @Bindable var store = store
@@ -28,7 +33,26 @@ struct BrowseView: View {
                     Text("Your coverage")
                 }
 
+                if showsBreedBrowse {
+                    Section {
+                        NavigationLink {
+                            BreedPickerView()
+                        } label: {
+                            BreedEntryRow(selectedBreed: store.selectedBreed)
+                        }
+                        .accessibilityIdentifier("browse.breedEntry")
+                    } header: {
+                        Text("Your dog")
+                    }
+                }
+
                 Section {
+                    if showsBreedBrowse, let breed = store.selectedBreed {
+                        BreedFilterChip(breed: breed) { store.clearBreed() }
+                            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 0, trailing: 16))
+                            .listRowSeparator(.hidden)
+                    }
+
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
                             SpecialtyChip(
@@ -68,6 +92,10 @@ struct BrowseView: View {
                             description: Text("Try another plan, specialty, or search term.")
                         )
                     } else {
+                        if showsBreedBrowse {
+                            BreedStatusBanner(status: store.breedFilterStatus)
+                        }
+
                         ForEach(store.filteredProviders) { provider in
                             NavigationLink(value: provider.id) {
                                 ProviderRow(
@@ -119,4 +147,5 @@ private struct SpecialtyChip: View {
 #Preview {
     BrowseView()
         .environment(ProviderStore())
+        .environment(\.enabledFeatures, [.browseByBreed])
 }
