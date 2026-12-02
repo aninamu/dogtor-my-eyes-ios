@@ -1,0 +1,280 @@
+{
+  "conditions": [
+    { "id": "cataracts", "displayName": "Cataracts", "specialties": ["ophthalmology"] },
+    { "id": "cherryEye", "displayName": "Cherry eye", "specialties": ["ophthalmology"] },
+    { "id": "collieEyeAnomaly", "displayName": "Collie eye anomaly", "specialties": ["ophthalmology"] },
+    { "id": "cornealDystrophy", "displayName": "Corneal dystrophy", "specialties": ["ophthalmology"] },
+    { "id": "cornealUlcers", "displayName": "Corneal ulcers", "specialties": ["ophthalmology", "optometry"] },
+    { "id": "dryEye", "displayName": "Dry eye (KCS)", "specialties": ["optometry", "ophthalmology"] },
+    { "id": "eyelidProblems", "displayName": "Entropion / ectropion", "specialties": ["ophthalmology"] },
+    { "id": "glaucoma", "displayName": "Glaucoma", "specialties": ["ophthalmology"] },
+    { "id": "lensLuxation", "displayName": "Lens luxation", "specialties": ["ophthalmology"] },
+    { "id": "pannus", "displayName": "Pannus", "specialties": ["ophthalmology"] },
+    { "id": "progressiveRetinalAtrophy", "displayName": "Progressive retinal atrophy", "specialties": ["ophthalmology"] },
+    { "id": "tearStaining", "displayName": "Tear staining", "specialties": ["optometry"] },
+    { "id": "uveitis", "displayName": "Uveitis", "specialties": ["ophthalmology"] }
+  ],
+  "breeds": [
+    {
+      "id": "australian-shepherd",
+      "name": "Australian Shepherd",
+      "aliases": ["Aussie"],
+      "conditions": ["collieEyeAnomaly", "cataracts", "progressiveRetinalAtrophy"],
+      "note": "Can inherit Collie eye anomaly and hereditary cataracts; DNA tests exist for both."
+    },
+    {
+      "id": "basset-hound",
+      "name": "Basset Hound",
+      "aliases": [],
+      "conditions": ["glaucoma", "eyelidProblems"],
+      "note": "Prone to primary glaucoma and droopy lower lids (ectropion)."
+    },
+    {
+      "id": "beagle",
+      "name": "Beagle",
+      "aliases": [],
+      "conditions": ["glaucoma", "cherryEye"],
+      "note": "Known for an inherited form of open-angle glaucoma; cherry eye also occurs."
+    },
+    {
+      "id": "bichon-frise",
+      "name": "Bichon Frise",
+      "aliases": ["Bichon"],
+      "conditions": ["cataracts", "tearStaining"],
+      "note": "Cataracts are common, and light coats show tear staining."
+    },
+    {
+      "id": "border-collie",
+      "name": "Border Collie",
+      "aliases": [],
+      "conditions": ["collieEyeAnomaly", "progressiveRetinalAtrophy"],
+      "note": "Can inherit Collie eye anomaly; screening puppies early is common."
+    },
+    {
+      "id": "boston-terrier",
+      "name": "Boston Terrier",
+      "aliases": [],
+      "conditions": ["cornealUlcers", "cataracts", "cherryEye"],
+      "note": "Brachycephalic (flat-faced) with prominent eyes that are prone to corneal ulcers."
+    },
+    {
+      "id": "boxer",
+      "name": "Boxer",
+      "aliases": [],
+      "conditions": ["cornealUlcers"],
+      "note": "Prone to slow-healing surface corneal ulcers, sometimes called \"Boxer ulcers\"."
+    },
+    {
+      "id": "bulldog",
+      "name": "Bulldog",
+      "aliases": ["English Bulldog", "British Bulldog"],
+      "conditions": ["cherryEye", "eyelidProblems", "dryEye", "cornealUlcers"],
+      "note": "Brachycephalic; cherry eye, inward-rolling lids (entropion), and dry eye are common."
+    },
+    {
+      "id": "cavalier-king-charles-spaniel",
+      "name": "Cavalier King Charles Spaniel",
+      "aliases": ["Cavalier", "CKCS"],
+      "conditions": ["dryEye", "cataracts"],
+      "note": "Prone to dry eye and inherited cataracts."
+    },
+    {
+      "id": "chihuahua",
+      "name": "Chihuahua",
+      "aliases": [],
+      "conditions": ["cornealUlcers", "glaucoma"],
+      "note": "Large, prominent eyes are easily scratched, which can lead to corneal ulcers."
+    },
+    {
+      "id": "chow-chow",
+      "name": "Chow Chow",
+      "aliases": ["Chow"],
+      "conditions": ["eyelidProblems", "glaucoma"],
+      "note": "Entropion (inward-rolling eyelids) is very common in the breed."
+    },
+    {
+      "id": "cocker-spaniel",
+      "name": "Cocker Spaniel",
+      "aliases": ["American Cocker Spaniel", "English Cocker Spaniel"],
+      "conditions": ["glaucoma", "cataracts", "cherryEye", "dryEye"],
+      "note": "One of the breeds most often affected by primary glaucoma; cataracts are also common."
+    },
+    {
+      "id": "collie",
+      "name": "Collie",
+      "aliases": ["Rough Collie", "Smooth Collie"],
+      "conditions": ["collieEyeAnomaly", "progressiveRetinalAtrophy"],
+      "note": "Collie eye anomaly, an inherited defect of the back of the eye, is named after the breed."
+    },
+    {
+      "id": "dachshund",
+      "name": "Dachshund",
+      "aliases": ["Doxie", "Wiener dog"],
+      "conditions": ["progressiveRetinalAtrophy", "dryEye"],
+      "note": "Miniature long-haired lines can inherit a form of progressive retinal atrophy."
+    },
+    {
+      "id": "doberman-pinscher",
+      "name": "Doberman Pinscher",
+      "aliases": ["Doberman"],
+      "conditions": [],
+      "note": "No single eye condition is strongly associated with the breed."
+    },
+    {
+      "id": "french-bulldog",
+      "name": "French Bulldog",
+      "aliases": ["Frenchie"],
+      "conditions": ["cornealUlcers", "cherryEye", "eyelidProblems"],
+      "note": "Brachycephalic (flat-faced) with prominent eyes that are prone to corneal ulcers."
+    },
+    {
+      "id": "german-shepherd",
+      "name": "German Shepherd",
+      "aliases": ["GSD", "Alsatian"],
+      "conditions": ["pannus"],
+      "note": "Prone to pannus (chronic superficial keratitis), which UV light can worsen."
+    },
+    {
+      "id": "golden-retriever",
+      "name": "Golden Retriever",
+      "aliases": ["Golden"],
+      "conditions": ["uveitis", "cataracts", "progressiveRetinalAtrophy"],
+      "note": "Can develop pigmentary uveitis, which may lead to glaucoma; cataracts are also common."
+    },
+    {
+      "id": "great-dane",
+      "name": "Great Dane",
+      "aliases": ["Dane"],
+      "conditions": ["eyelidProblems"],
+      "note": "Loose facial skin can cause entropion or ectropion."
+    },
+    {
+      "id": "havanese",
+      "name": "Havanese",
+      "aliases": [],
+      "conditions": ["cataracts"],
+      "note": "Inherited cataracts are among the breed's more common health issues."
+    },
+    {
+      "id": "jack-russell-terrier",
+      "name": "Jack Russell Terrier",
+      "aliases": ["JRT", "Parson Russell Terrier"],
+      "conditions": ["lensLuxation", "glaucoma"],
+      "note": "Can inherit primary lens luxation, which can quickly cause glaucoma."
+    },
+    {
+      "id": "labrador-retriever",
+      "name": "Labrador Retriever",
+      "aliases": ["Lab", "Labrador"],
+      "conditions": ["progressiveRetinalAtrophy", "cataracts"],
+      "note": "Can inherit progressive retinal atrophy; hereditary cataracts also occur."
+    },
+    {
+      "id": "maltese",
+      "name": "Maltese",
+      "aliases": [],
+      "conditions": ["tearStaining"],
+      "note": "White coats show reddish-brown tear staining around the eyes."
+    },
+    {
+      "id": "miniature-schnauzer",
+      "name": "Miniature Schnauzer",
+      "aliases": ["Schnauzer"],
+      "conditions": ["cataracts"],
+      "note": "Prone to inherited and diabetes-related cataracts."
+    },
+    {
+      "id": "pekingese",
+      "name": "Pekingese",
+      "aliases": ["Peke"],
+      "conditions": ["cornealUlcers", "dryEye"],
+      "note": "Brachycephalic with prominent eyes; prone to corneal ulcers and dry eye."
+    },
+    {
+      "id": "poodle",
+      "name": "Poodle",
+      "aliases": ["Toy Poodle", "Miniature Poodle", "Standard Poodle"],
+      "conditions": ["progressiveRetinalAtrophy", "cataracts", "tearStaining"],
+      "note": "Toy and miniature lines can inherit progressive retinal atrophy and cataracts."
+    },
+    {
+      "id": "pug",
+      "name": "Pug",
+      "aliases": [],
+      "conditions": ["cornealUlcers", "dryEye"],
+      "note": "Brachycephalic with prominent eyes; corneal ulcers and dry eye are common."
+    },
+    {
+      "id": "rottweiler",
+      "name": "Rottweiler",
+      "aliases": ["Rottie"],
+      "conditions": ["eyelidProblems"],
+      "note": "Entropion and ectropion are the most commonly reported eye problems."
+    },
+    {
+      "id": "saint-bernard",
+      "name": "Saint Bernard",
+      "aliases": ["St. Bernard"],
+      "conditions": ["eyelidProblems", "cherryEye"],
+      "note": "Loose lids often cause combined entropion and ectropion (\"diamond eye\")."
+    },
+    {
+      "id": "shar-pei",
+      "name": "Shar-Pei",
+      "aliases": ["Chinese Shar-Pei"],
+      "conditions": ["eyelidProblems"],
+      "note": "Heavy skin folds make entropion very common, sometimes even in puppies."
+    },
+    {
+      "id": "shetland-sheepdog",
+      "name": "Shetland Sheepdog",
+      "aliases": ["Sheltie"],
+      "conditions": ["collieEyeAnomaly", "progressiveRetinalAtrophy"],
+      "note": "Can inherit Collie eye anomaly, like its Collie relatives."
+    },
+    {
+      "id": "shih-tzu",
+      "name": "Shih Tzu",
+      "aliases": [],
+      "conditions": ["cornealUlcers", "dryEye"],
+      "note": "Brachycephalic with prominent eyes; corneal ulcers and dry eye are common."
+    },
+    {
+      "id": "siberian-husky",
+      "name": "Siberian Husky",
+      "aliases": ["Husky"],
+      "conditions": ["cataracts", "cornealDystrophy", "glaucoma"],
+      "note": "Prone to juvenile cataracts, corneal dystrophy, and glaucoma."
+    },
+    {
+      "id": "west-highland-white-terrier",
+      "name": "West Highland White Terrier",
+      "aliases": ["Westie"],
+      "conditions": ["dryEye"],
+      "note": "One of the breeds most often affected by dry eye (KCS)."
+    },
+    {
+      "id": "yorkshire-terrier",
+      "name": "Yorkshire Terrier",
+      "aliases": ["Yorkie"],
+      "conditions": ["dryEye", "cataracts"],
+      "note": "Dry eye and cataracts are the most commonly reported eye problems."
+    },
+    {
+      "id": "mixed-breed",
+      "name": "Mixed breed",
+      "aliases": ["Mutt", "Mix"],
+      "conditions": [],
+      "note": "Eye risks depend on the breeds in the mix, so a general eye exam is a good start.",
+      "isGeneral": true
+    },
+    {
+      "id": "other",
+      "name": "Other",
+      "aliases": [],
+      "conditions": [],
+      "note": "Don't see your dog's breed? We'll show every provider.",
+      "isGeneral": true
+    }
+  ]
+}
